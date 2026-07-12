@@ -689,9 +689,9 @@ L('background.js loaded, registering content script then calling updateEngine()'
 
 // On Firefox, host permissions for already-open tabs require explicit runtime grant.
 // Request it once on install/startup.
-chrome.permissions.request({ origins: ['<all_urls>'] })
-    .then(granted => L('permissions.request <all_urls>:', granted ? 'GRANTED' : 'DENIED or already had it'))
-    .catch(e => L('permissions.request skipped (no user gesture):', e.message));
+// chrome.permissions.request({ origins: ['<all_urls>'] })
+//     .then(granted => L('permissions.request <all_urls>:', granted ? 'GRANTED' : 'DENIED or already had it'))
+//     .catch(e => L('permissions.request skipped (no user gesture):', e.message));
 
 // Programmatically register content.js since manifest content_scripts may be ignored
 async function registerContentScript() {

@@ -6,9 +6,22 @@
 </head>
 <body x-data="popupManager">
 
-<div class="header">
-    <h3>Web Surf Helper</h3>
-    <div class="current-domain" x-text="currentHost ? 'Viewing: ' + currentHost : 'Ready'"></div>
+<!-- UPDATED HEADER: Even 15px padding, removed current-domain -->
+<div class="header" style="position: relative; padding: 15px; display: flex; align-items: center; justify-content: center;">
+
+    <!-- Dynamically pull the name from the config -->
+    <h3 style="flex: 1; text-align: center; margin: 0;" x-text="config.name"></h3>
+
+    <!-- Hoverable Feedback Icon -->
+    <div class="info-wrapper">
+        <span class="info-icon">ⓘ</span>
+        <div class="feedback-popover">
+            <p class="feedback-text">
+                If you have any feedback, found a bug or have any suggestion, or anything else you want to tell, you can send it to:
+                <a href="mailto:yash.m.bhayani@zohomail.in" class="feedback-link">yash.m.bhayani@zohomail.in</a>
+            </p>
+        </div>
+    </div>
 </div>
 
 <div class="content" style="padding: 15px;">
@@ -21,15 +34,17 @@
             <div class="rule" :style="rule.active ? '' : 'opacity: 0.6;'">
                 <span class="rule-name" x-text="rule.name || 'Custom Rule'" :title="rule.name"></span>
 
+                <!-- We use .prevent to stop the checkbox from changing until we say so -->
                 <label class="switch">
-                    <input type="checkbox" :checked="rule.active" @change="toggleRule(rule.id, $event.target.checked)">
+                    <input type="checkbox" :checked="rule.active" @click.prevent="toggleRule(rule.id, !rule.active)">
                     <span class="slider"></span>
                 </label>
             </div>
         </template>
     </div>
 
-    <button class="btn-manage" @click="openOptions()" style="margin-top: 15px;">
+    <!-- UPDATED BUTTON: x-show hides it for LinkedIn/Facebook helpers -->
+    <button class="btn-manage" @click="openOptions()" x-show="isGeneric" x-cloak style="margin-top: 15px;">
         ⚙️ Manage Rules
     </button>
 </div>

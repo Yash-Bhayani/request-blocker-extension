@@ -1,0 +1,6 @@
+{
+  "id": "web_surf_helper",
+  "name": "Web Surf Helper",
+  "host_permissions": ["<all_urls>"],
+  "isGeneric": true
+}

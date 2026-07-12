@@ -3,25 +3,36 @@ import Alpine from './main.js'
 Alpine.data('popupManager', () => ({
     rules: [],
     currentHost: "",
+    isGeneric: true,
+    // Initialize with a default name so the UI doesn't break before fetch completes
+    config: { name: "Web Surf Helper" },
 
-    // This dynamically filters the rules for the UI based on the current tab
     get activeSiteRules() {
-        if (!this.currentHost) return this.rules;
+        if (!this.currentHost) {
+            return this.rules.filter(rule => !rule.domain || rule.domain.trim() === "");
+        }
 
         return this.rules.filter(rule => {
-            // 1. If no domain is set, it's a global rule, so show it everywhere
             if (!rule.domain || rule.domain.trim() === "") return true;
 
-            // 2. Check if the current website matches any of the rule's target domains
             const targetDomains = rule.domain.split(',').map(d => d.trim().toLowerCase());
             const current = this.currentHost.toLowerCase();
 
-            // Check if exact match OR if current host is a subdomain (e.g. www.linkedin.com ends with linkedin.com)
             return targetDomains.some(d => current === d || current.endsWith('.' + d));
         });
     },
 
     async init() {
+        try {
+            const response = await fetch(chrome.runtime.getURL('config.json'));
+            this.config = await response.json();
+            this.isGeneric = this.config.isGeneric;
+        } catch (e) {
+            console.error("[Popup] Could not load config.json. Falling back to generic defaults.", e);
+            this.isGeneric = true;
+            this.config = { name: "Web Surf Helper", host_permissions: ["<all_urls>"] };
+        }
+
         await this.loadRules();
         await this.getCurrentTabDomain();
     },
@@ -50,31 +61,38 @@ Alpine.data('popupManager', () => ({
         }
     },
 
-    async toggleRule(id, active) {
-        // --- NEW: Request persistent permissions when turning a rule ON ---
-        if (active) {
-            try {
-                // Because clicking the toggle is a user gesture, the browser allows this prompt
-                const granted = await chrome.permissions.request({ origins: ["<all_urls>"] });
-                if (!granted) {
-                    console.warn("[WebSurfHelper] User denied persistent permissions.");
-                }
-            } catch (e) {
-                console.warn("[WebSurfHelper] Permission request ignored or already granted.", e);
-            }
-        }
-        // ------------------------------------------------------------------
-
+    async toggleRule(id, intendedState) {
         const rule = this.rules.find(r => r.id === id);
         if (!rule) return;
 
-        rule.active = active;
+        // If turning the rule ON, demand permission first
+        if (intendedState) {
+            try {
+                // Default to the permissions set in config.json
+                let requestOrigins = this.config.host_permissions;
 
-        // Explicitly update the rule object and save
+                // If it IS the generic extension, we want to try to be as specific as possible
+                // based on the rule's target domains to avoid the scary `<all_urls>` warning.
+                if (this.isGeneric && rule.domain && rule.domain.trim() !== "") {
+                    requestOrigins = rule.domain.split(',').map(d => `*://*.${d.trim().replace(/^www\./, '')}/*`);
+                }
+
+                const granted = await chrome.permissions.request({ origins: requestOrigins });
+                if (!granted) {
+                    console.warn("[WebSurfHelper] User denied persistent permissions.");
+                    return; // Stop execution
+                }
+            } catch (e) {
+                console.warn("[WebSurfHelper] Permission request error or already granted:", e);
+            }
+        }
+
+        // If we reach this line, they granted permission (or are turning it off)
+        rule.active = intendedState;
+
         const cleanRules = JSON.parse(JSON.stringify(this.rules));
         await chrome.storage.local.set({ rules: cleanRules });
 
-        // Refresh local state to ensure reactivity
         this.rules = cleanRules;
     },
 
