@@ -138,6 +138,23 @@ window.__wsHelper = {
         `
     },
     {
+        id: 'system_linkedin_hide_multimedia_container',
+        name: "LinkedIn Hide Media Container",
+        domain: "www.linkedin.com",
+        regex: "",
+        types: [],
+        conditionLogic: "OR",
+        active: false,
+        isSystem: true,
+        enableBlock: false,
+        enableScript: false,
+        enableCSS: true,
+        cssCode: `.b9ra2a.b9rf12.b9rgii.b9rkfi .b9rkfh.b9rayy.b9rg3i.b9riao.b9rh93.b9riae.b9rg56.b9rkfi a.b9rf12.b9rgjm.b9rkrm.b9rkrl.b9rjhj.b9rjif.b9rjjb.b9rjj7.b9rt0.b9rfvv.b9rjsc.b9rayy,
+.b9ra2a.b9rf12.b9rgii.b9rkfi .b9rkfh.b9rayy.b9rg3i.b9riao.b9rh93.b9riae.b9rg56.b9rkfi .b9ra2a.b9rf12.b9rgjm.b9rkfi {
+    display: none;
+}`
+    },
+    {
         id: 'system_fb_clean_feed_mode',
         name: "Facebook CleanFeed Mode",
         domain: "www.facebook.com",
