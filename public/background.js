@@ -149,10 +149,15 @@ window.__wsHelper = {
         enableBlock: false,
         enableScript: false,
         enableCSS: true,
-        cssCode: `.b9ra2a.b9rf12.b9rgii.b9rkfi .b9rkfh.b9rayy.b9rg3i.b9riao.b9rh93.b9riae.b9rg56.b9rkfi a.b9rf12.b9rgjm.b9rkrm.b9rkrl.b9rjhj.b9rjif.b9rjjb.b9rjj7.b9rt0.b9rfvv.b9rjsc.b9rayy,
-.b9ra2a.b9rf12.b9rgii.b9rkfi .b9rkfh.b9rayy.b9rg3i.b9riao.b9rh93.b9riae.b9rg56.b9rkfi .b9ra2a.b9rf12.b9rgjm.b9rkfi {
-    display: none;
-}`
+        cssCode: `
+        
+        div[role="listitem"] div:has(> a[href*="/feed/foryou/"] img[alt="View image"]),
+        div[role="listitem"] div:has(> a[href] > figure > img[alt]),
+        div[role="listitem"] div:has(> button[aria-label="Play video"])
+        {
+            display: none;
+        }
+`
     },
     {
         id: 'system_fb_clean_feed_mode',
